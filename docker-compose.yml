@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.development
+    environment:
+      TBD: "TBD"
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: scylladb/scylla
+    command: ["--developer-mode", "1", "--smp", "1"]
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "DESCRIBE KEYSPACES"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - scylla_data:/var/lib/scylla
+volumes:
+  scylla_data:
+    driver: local
